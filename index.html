@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Jump Rope Counter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23ff6b3d'/%3E%3Cg fill='none' stroke='%231a0d06' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' transform='translate(2.4 2.2) scale(.8)'%3E%3Ccircle cx='12' cy='8.3' r='1.9'/%3E%3Cpath d='M12 10.5v4.5M5.5 13.5l6.5-2 6.5 2M12 15l-2.5 3.5M12 15l2.5 3.5M9.5 21.5h5'/%3E%3Cpath d='M5.5 13.5C3 -1.5 21 -1.5 18.5 13.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--text:#e8ecf1;--muted:#8a94a3;--accent:#ff6b3d;--accent-bg:#2a1a12;--good:#3ddc97;--warn:#ffcc4d;--field:#0b0e12}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+  h1{font-size:18px;margin:0;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 12px}
+  .topspacer{width:78px}
+  .iconbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:78px;min-height:40px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;text-decoration:none}
+  .chips span{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .chips span.ok{color:var(--good)}
+  #pVideo .btn{margin-top:2px}
+  .done{width:100%;margin-top:16px}
+  .panel .desc{margin:10px 2px 0;min-height:0}
+  .chips span.method{color:var(--text);border-color:var(--accent);background:var(--accent-bg)}
+  .msg:empty{min-height:0;margin:0}
+  h2{font-size:13px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 2px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .ic{width:22px;height:22px;flex-shrink:0;display:block}
+  .tab.on .ic{color:var(--accent)}
+  .iconbtn .ic{width:18px;height:18px}
+  .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#1a0d06;display:grid;place-items:center;flex-shrink:0}
+  .logo .ic{width:20px;height:20px;stroke-width:2.4}
+  .stat .heart{width:11px;height:11px;display:inline-block;vertical-align:-1px;margin-right:3px;fill:#ff4d6d;stroke:none}
+  .chips span{display:inline-flex;align-items:center;gap:5px}
+  .chips .ic{width:14px;height:14px}
+  td .ic{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:4px;color:var(--muted)}
+  .tab.on{border-color:var(--accent);color:var(--text);background:var(--accent-bg)}
+  .tab:disabled{opacity:.45;cursor:not-allowed}
+  .desc{color:var(--muted);font-size:13px;margin:10px 2px 14px;min-height:38px}
+  .board{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 12px;text-align:center}
+  .status{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  .status.live{color:var(--good)}
+  .count{font-size:min(32vw,160px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;transition:color .12s}
+  .count.flash{color:var(--accent);transition:none}
+  .target{color:var(--muted);font-size:14px;min-height:20px}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;font-weight:700}
+  .stat span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  #hr{color:#ff4d6d}
+  .hrStatus{color:var(--muted);font-size:13px}
+  .hrStatus.ok{color:var(--good)}
+  .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:8px;margin:12px 0}
+  .btn{font:inherit;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:16px 8px;cursor:pointer;font-size:16px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0d06;font-size:19px}
+  .btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+  .adj{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+  canvas#plot{width:100%;height:110px;display:block;background:var(--field);border-radius:10px}
+  video{width:100%;max-height:280px;object-fit:cover;border-radius:10px;background:#000;display:block;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+  label{color:var(--muted);font-size:13px}
+  input[type=number],select{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:96px;font:inherit;font-size:14px}
+  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+  input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle}
+  .h2gap{margin-top:20px}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:12px}
+  .seg button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;border-radius:9px;padding:10px 4px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#1a0d06}
+  .seg button:focus-visible,.switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .list{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:10px 14px}
+  .item+.item{border-top:1px solid var(--line)}
+  .item>div:first-child{min-width:0}
+  .item .t{display:block;font-size:15px;color:var(--text)}
+  .item .h{font-size:12px;color:var(--muted);margin-top:1px}
+  .field{display:flex;align-items:center;gap:8px;flex-shrink:0;color:var(--muted);font-size:13px}
+  .field input{width:68px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums;background:var(--panel)}
+  .field .unit{width:38px}
+  input.switch{appearance:none;-webkit-appearance:none;position:relative;flex-shrink:0;width:46px;height:28px;margin:0;border-radius:14px;background:var(--line);cursor:pointer;transition:background .15s}
+  input.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+  input.switch:checked{background:var(--accent)}
+  input.switch:checked::after{transform:translateX(18px)}
+  .msg{color:var(--warn);font-size:13px;min-height:18px;margin-top:6px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--line);display:inline-block;transition:background .25s}
+  .dot.hit{background:var(--good);transition:none}
+  .legend{font-size:12px;color:var(--muted);display:flex;gap:14px;align-items:center;margin-top:6px}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+  td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+  th{color:var(--muted);font-weight:500}
+  .hidden{display:none!important}
+  .bpm{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+  @media (max-width:540px){
+    .tab{font-size:11px}
+    .stat b{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<main id="viewMain">
+  <header class="top">
+    <h1><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.3" r="1.9"/><path d="M12 10.5v4.5M5.5 13.5l6.5-2 6.5 2M12 15l-2.5 3.5M12 15l2.5 3.5M9.5 21.5h5"/><path d="M5.5 13.5C3 -1.5 21 -1.5 18.5 13.5"/></svg></span>Jump Rope Counter</h1>
+    <a class="iconbtn" href="#settings" id="btnSettings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</a>
+  </header>
+
+
+  <section class="board">
+    <div class="status" id="status">Ready</div>
+    <div class="count" id="count">0</div>
+    <div class="target" id="target"></div>
+    <div class="stats">
+      <div class="stat"><b id="time">0:00</b><span id="timeLabel">Time</span></div>
+      <div class="stat"><b id="pace">0</b><span>Pace / min</span></div>
+      <div class="stat"><b id="avg">0</b><span>Avg / min</span></div>
+      <div class="stat"><b id="hr">--</b><span><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11.5A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9C20 16 12 21 12 21z"/></svg>Heart</span></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="btnReset">Reset</button>
+    <button class="btn primary" id="btnStart">Start</button>
+    <button class="btn" id="btnFix" title="Correct the count">± Fix</button>
+  </div>
+  <div class="adj hidden" id="adj">
+    <button class="btn small" id="minus">−1</button>
+    <button class="btn small" id="plus">+1</button>
+    <button class="btn small" id="plus10">+10</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <section class="panel hidden" id="pVideo">
+    <video id="video" playsinline muted></video>
+    <button class="btn small" id="btnFlip">Switch camera</button>
+  </section>
+
+  <a class="chips" href="#settings" id="chips" aria-label="Open settings"></a>
+
+
+  <section class="panel">
+    <h2>History</h2>
+    <table><thead><tr><th>When</th><th>Method</th><th>Time</th><th>Jumps</th><th>Avg/min</th><th>HR avg/max</th></tr></thead><tbody id="hist"></tbody></table>
+    <div class="row"><button class="btn small" id="clearHist">Clear history</button></div>
+  </section>
+</main>
+
+<main id="viewSettings" class="hidden">
+  <header class="top">
+    <button class="iconbtn" id="btnBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <h1>Settings</h1>
+    <span class="topspacer"></span>
+  </header>
+
+  <section class="panel">
+    <h2>Counting method</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="desc" id="desc"></div>
+  </section>
+
+  <section class="panel hidden" id="pSensor">
+    <h2 id="sensorTitle">Sensor</h2>
+    <canvas id="plot"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>signal</span>
+      <span><i style="background:var(--warn)"></i>trigger level</span>
+      <span>detected <span class="dot" id="dot"></span></span>
+    </div>
+    <div class="row">
+      <label for="sens">Sensitivity</label>
+      <input type="range" id="sens" min="1" max="10" step="1" value="5">
+      <b id="sensVal">5</b>
+    </div>
+    <div class="row">
+      <button class="btn small" id="btnSensor">Enable sensor</button>
+      <label>Jump a few times before starting — the dot should blink once per jump.</label>
+    </div>
+    <div class="msg"></div>
+  </section>
+
+  <section class="panel hidden" id="pCadence">
+    <h2>Pace · Cadence</h2>
+    <div class="row">
+      <label for="bpm">Pace</label>
+      <input type="range" id="bpm" min="40" max="240" step="5" value="120">
+      <span class="bpm" id="bpmVal">120</span><label>jumps/min</label>
+    </div>
+    <label>A beep plays on every beat. Jump with it; the count goes up by one per beat.</label>
+  </section>
+
+  <section class="panel">
+    <h2>Heart rate · COROS watch</h2>
+    <div class="row"><button class="btn small" id="btnHr">Connect watch</button><span class="hrStatus" id="hrStatus">Not connected</span></div>
+    <label>On the watch, turn on <b>Heart Rate Broadcast</b> first. Works in Chrome or Edge on a Mac or Android, and in the Bluefy browser on iPhone (not Safari).</label>
+  </section>
+
+  <section class="panel">
+    <h2>Session</h2>
+    <input type="hidden" id="mode" value="open">
+    <div class="seg" id="modeSeg" role="group" aria-label="Session type">
+      <button type="button" data-v="open">Open</button>
+      <button type="button" data-v="time">Timed</button>
+      <button type="button" data-v="target">Target</button>
+    </div>
+    <div class="list">
+      <div class="item" id="modeOpenRow"><div><div class="t">Stopwatch</div><div class="h">Counts up until you stop it</div></div></div>
+      <div class="item" id="modeValRow">
+        <div><label class="t" for="modeVal" id="modeValLabel">Duration</label><div class="h" id="modeValHint">Counts down, then stops</div></div>
+        <div class="field"><input type="number" id="modeVal" min="0.5" step="0.5" value="1" inputmode="decimal"><span id="modeValUnit" class="unit">min</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="panel">
+    <h2>Announcements</h2>
+    <div class="list">
+      <div class="item">
+        <div><label class="t" for="voice">Voice</label><div class="h">Speak updates out loud</div></div>
+        <input type="checkbox" class="switch" id="voice" checked>
+      </div>
+      <div class="item">
+        <div><label class="t" for="annSec">Time + count</label><div class="h">0 turns it off</div></div>
+        <div class="field"><span>every</span><input type="number" id="annSec" min="0" value="30" inputmode="numeric"><span class="unit">sec</span></div>
+      </div>
+      <div class="item">
+        <div><label class="t" for="annCount">Count only</label><div class="h">0 turns it off</div></div>
+        <div class="field"><span>every</span><input type="number" id="annCount" min="0" value="50" inputmode="numeric"><span class="unit">jumps</span></div>
+      </div>
+      <div class="item">
+        <div><label class="t" for="countin">3-2-1 count-in</label><div class="h">Before the clock starts</div></div>
+        <input type="checkbox" class="switch" id="countin" checked>
+      </div>
+      <div class="item">
+        <div><label class="t" for="beep">Click on each jump</label><div class="h">Short tick when a jump is counted</div></div>
+        <input type="checkbox" class="switch" id="beep">
+      </div>
+    </div>
+  </section>
+
+  <button class="btn primary done" id="btnDone">Done</button>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------------- Methods ---------------- */
+const METHODS = {
+  sound:   {icon:'mic', name:'Sound',   desc:'Microphone: listens for the rope slapping the floor. Put the device near where the rope lands. Best on hard floors in a quiet room.'},
+  motion:  {icon:'motion', name:'Motion',  desc:'Accelerometer: keep the phone in a snug pocket or armband. Each landing makes an acceleration spike. Phones only, needs HTTPS.'},
+  camera:  {icon:'camera', name:'Camera',  desc:'Camera: tracks the up-and-down movement in the picture. Prop the device 2–3 m away with your whole body in view. Experimental.'},
+  cadence: {icon:'metronome', name:'Cadence', desc:'Metronome: no sensing. Set a pace, jump to the beep, and the count goes up one per beat. Good for pace training and estimates.'}
+};
+const SENSORS = ['sound','motion','camera'];
+const ICONS = {
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
+  motion:'<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M11 17h2M4.5 9v6M19.5 9v6"/>',
+  camera:'<path d="M3 9a1 1 0 0 1 1-1h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  metronome:'<path d="M9.5 3h5L19 21H5z"/><path d="M7 15h10M12 15l5-8"/>'
+};
+const icon = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+/* ---------------- State ---------------- */
+const S = {
+  method:'motion', running:false, countingIn:false, done:false, saved:false,
+  startedAt:0, accum:0, count:0, jumps:[], lastSec:-1, lastSpeak:0,
+  hrSum:0, hrN:0, hrMax:0,
+  det:null, wl:null, sens:{sound:5, motion:5, camera:5}
+};
+const elapsed = () => S.accum + (S.running ? performance.now() - S.startedAt : 0);
+
+/* ---------------- Storage (best effort) ---------------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+const SETTING_IDS = ['mode','modeVal','annSec','annCount','voice','countin','beep','bpm'];
+/* Timed sessions are set in minutes; everything else works in seconds */
+const durSec = () => Math.max(1, Math.round((+$('#modeVal').value || 1) * 60));
+function loadSettings(){
+  const s = store.get('jr_settings', {});
+  for (const id of SETTING_IDS) if (id in s){ const el = $('#'+id); el.type === 'checkbox' ? el.checked = s[id] : el.value = s[id]; }
+  if (s.sens) Object.assign(S.sens, s.sens);
+  if (s.method && METHODS[s.method]) S.method = s.method;
+  if (s.mode === 'time' && !s.minutes) $('#modeVal').value = Math.max(0.5, Math.round(+s.modeVal / 30) / 2) || 1;
+}
+function saveSettings(){
+  const s = {method:S.method, sens:S.sens, minutes:true};
+  for (const id of SETTING_IDS){ const el = $('#'+id); s[id] = el.type === 'checkbox' ? el.checked : el.value; }
+  store.set('jr_settings', s);
+}
+
+/* ---------------- Audio: clicks + speech ---------------- */
+let AC = null;
+function getAC(){ if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function click(freq = 1400, dur = 0.04){
+  const ac = getAC(), t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.01);
+}
+function say(text, force){
+  if (!$('#voice').checked || !('speechSynthesis' in window)) return;
+  if (force) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
+  speechSynthesis.speak(u); S.lastSpeak = performance.now();
+}
+function spokenTime(ms){
+  const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60, p = [];
+  if (m) p.push(m + (m === 1 ? ' minute' : ' minutes'));
+  if (r || !m) p.push(r + (r === 1 ? ' second' : ' seconds'));
+  return p.join(' ');
+}
+function announce(){ const b = HR.live(); say(`${spokenTime(elapsed())}. ${S.count} jumps.${b ? ` Heart rate ${b}.` : ''}`); }
+
+/* ---------------- Signal plot ---------------- */
+const plot = {buf:[], max:240, dirty:false};
+function pushPlot(v, thr, hit){ plot.buf.push([v, thr, hit]); if (plot.buf.length > plot.max) plot.buf.shift(); plot.dirty = true; }
+function drawPlot(){
+  plot.dirty = false;
+  const c = $('#plot'), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  if (c.width !== Math.round(w*dpr)){ c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  let mx = 1e-9, mn = 0;
+  for (const [v,t] of plot.buf){ mx = Math.max(mx, v, t); mn = Math.min(mn, v); }
+  const span = (mx - mn) * 1.1 || 1;
+  const X = i => i / (plot.max - 1) * w, Y = v => h - 4 - ((v - mn) / span) * (h - 8);
+  const css = getComputedStyle(document.documentElement);
+  const line = (idx, color, dash) => {
+    g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = 1.6;
+    plot.buf.forEach((p,i) => i ? g.lineTo(X(i), Y(p[idx])) : g.moveTo(X(i), Y(p[idx]))); g.stroke();
+  };
+  line(1, css.getPropertyValue('--warn'), [4,4]);
+  line(0, css.getPropertyValue('--accent'));
+  g.setLineDash([]); g.fillStyle = css.getPropertyValue('--good');
+  plot.buf.forEach((p,i) => { if (p[2]){ g.beginPath(); g.arc(X(i), Y(p[0]), 3.5, 0, 7); g.fill(); } });
+}
+
+/* Peak detector with hysteresis + refractory period (shared by all sensors) */
+function makePeak(){ return {armed:true, last:0}; }
+function peakFeed(p, v, thr, t, refractory = 180){
+  if (!p.armed){ if (v < thr * 0.6) p.armed = true; return false; }
+  if (v > thr && t - p.last > refractory){ p.armed = false; p.last = t; return true; }
+  return false;
+}
+const sens = () => S.sens[S.method] || 5;
+
+/* ---------------- Detectors ---------------- */
+const Sound = {
+  async start(){
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone not available. Open the page via http://localhost or https.');
+    this.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    const ac = getAC();
+    this.src = ac.createMediaStreamSource(this.stream);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1000; // rope slap is a sharp, bright click
+    this.an = ac.createAnalyser(); this.an.fftSize = 1024;
+    this.src.connect(hp).connect(this.an);
+    this.buf = new Float32Array(this.an.fftSize); this.floor = 0.005; this.p = makePeak(); this.on = true;
+    const loop = () => { if (!this.on) return; this.raf = requestAnimationFrame(loop); this.frame(); };
+    loop();
+  },
+  frame(){
+    this.an.getFloatTimeDomainData(this.buf);
+    let pk = 0; for (let i = 0; i < this.buf.length; i++){ const a = Math.abs(this.buf[i]); if (a > pk) pk = a; }
+    this.floor = Math.max(1e-4, this.floor + (Math.min(pk, this.floor * 2) - this.floor) * 0.01); // adaptive noise floor
+    const s = sens(), thr = Math.max(this.floor * (2 + (10 - s) * 0.7), 0.004 * (11 - s));
+    const hit = peakFeed(this.p, pk, thr, performance.now());
+    pushPlot(pk, thr, hit); if (hit) addJump();
+  },
+  stop(){ this.on = false; cancelAnimationFrame(this.raf); this.stream?.getTracks().forEach(t => t.stop()); this.src?.disconnect(); }
+};
+
+const Motion = {
+  async start(){
+    if (!('DeviceMotionEvent' in window)) throw new Error('No motion sensor on this device. Use a phone.');
+    if (typeof DeviceMotionEvent.requestPermission === 'function'){
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== 'granted') throw new Error('Motion permission was denied.');
+    }
+    this.v = 0; this.p = makePeak(); this.got = false;
+    this.h = e => {
+      const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+      this.got = true;
+      const mag = Math.hypot(a.x, a.y, a.z);
+      this.v = this.v * 0.4 + Math.max(0, mag - 9.81) * 0.6; // landing / push-off spike above 1 g
+      const thr = 2 + (10 - sens()) * 1.5;
+      const hit = peakFeed(this.p, this.v, thr, performance.now(), 200);
+      pushPlot(this.v, thr, hit); if (hit) addJump();
+    };
+    addEventListener('devicemotion', this.h);
+    this.check = setTimeout(() => { if (!this.got) msg('No motion data received. This needs a phone, and the page must be on HTTPS.'); }, 2000);
+  },
+  stop(){ removeEventListener('devicemotion', this.h); clearTimeout(this.check); }
+};
+
+const Camera = {
+  facing:'user',
+  async start(){
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera not available. Open the page via http://localhost or https.');
+    this.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:this.facing, width:{ideal:320}, height:{ideal:240}}, audio:false});
+    const v = $('#video'); v.srcObject = this.stream; v.style.transform = this.facing === 'user' ? 'scaleX(-1)' : 'none';
+    $('#pVideo').classList.remove('hidden'); await v.play();
+    this.W = 64; this.H = 48;
+    const cv = document.createElement('canvas'); cv.width = this.W; cv.height = this.H;
+    this.g = cv.getContext('2d', {willReadFrequently:true});
+    this.prev = null; this.cy = null; this.base = null; this.amp = 0.01; this.p = makePeak(); this.lastT = -1; this.on = true;
+    const loop = () => { if (!this.on) return; this.raf = requestAnimationFrame(loop); this.frame(); };
+    loop();
+  },
+  frame(){
+    const v = $('#video'); if (v.readyState < 2 || v.currentTime === this.lastT) return;
+    this.lastT = v.currentTime;
+    const {W, H, g} = this, n = W * H;
+    g.drawImage(v, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, gray = new Uint8Array(n);
+    for (let i = 0; i < n; i++) gray[i] = (d[i*4]*77 + d[i*4+1]*150 + d[i*4+2]*29) >> 8;
+    if (this.prev){
+      // Frame differencing: vertical centre of everything that moved
+      let cnt = 0, sy = 0;
+      for (let i = 0; i < n; i++) if (Math.abs(gray[i] - this.prev[i]) > 22){ cnt++; sy += (i / W) | 0; }
+      if (cnt > n * 0.005){ const y = sy / cnt / H; this.cy = this.cy == null ? y : this.cy * 0.5 + y * 0.5; }
+      if (this.cy != null){
+        this.base = this.base == null ? this.cy : this.base * 0.95 + this.cy * 0.05;
+        const s = this.base - this.cy;                       // positive = movement is higher than usual
+        this.amp = this.amp * 0.97 + Math.abs(s) * 0.03;
+        const thr = Math.max(this.amp * (0.5 + (10 - sens()) * 0.1), 0.004);
+        const hit = peakFeed(this.p, s, thr, performance.now(), 200);
+        pushPlot(s, thr, hit); if (hit) addJump();
+      }
+    }
+    this.prev = gray;
+  },
+  stop(){
+    this.on = false; cancelAnimationFrame(this.raf); this.stream?.getTracks().forEach(t => t.stop());
+    const v = $('#video'); v.srcObject = null; $('#pVideo').classList.add('hidden');
+  }
+};
+
+const Cadence = {
+  start(){ this.stop(); this.sched(); },
+  sched(){
+    if (!S.running) return;
+    const period = 60000 / +$('#bpm').value, el = elapsed();
+    const next = (Math.floor(el / period) + 1) * period;
+    this.to = setTimeout(() => { if (S.running){ addJump(true); this.sched(); } }, next - el);
+  },
+  stop(){ clearTimeout(this.to); }
+};
+/* Heart rate over Bluetooth (standard Heart Rate Service, used by COROS "Heart Rate Broadcast") */
+function hrStatus(t, ok){ const el = $('#hrStatus'); el.textContent = t; el.classList.toggle('ok', !!ok); }
+const HR = {
+  dev:null, ch:null, bpm:0, at:0,
+  async connect(){
+    if (!navigator.bluetooth) throw new Error("This browser can't use Bluetooth. On iPhone open this page in the Bluefy app; on Mac or Android use Chrome or Edge.");
+    hrStatus('Choose your watch…');
+    const dev = await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
+    this.dev = dev;
+    dev.addEventListener('gattserverdisconnected', () => this.onDrop(dev));
+    await this.attach();
+  },
+  async attach(){
+    hrStatus('Connecting…');
+    const server = await this.dev.gatt.connect();
+    const svc = await server.getPrimaryService('heart_rate');
+    this.ch = await svc.getCharacteristic('heart_rate_measurement');
+    this.ch.addEventListener('characteristicvaluechanged', e => this.onValue(e.target.value));
+    await this.ch.startNotifications();
+    hrStatus('Connected: ' + (this.dev.name || 'watch'), true);
+    $('#btnHr').textContent = 'Disconnect';
+  },
+  onValue(dv){
+    // Byte 0 = flags; bit 0 set means the bpm value is 16-bit, otherwise 8-bit
+    this.bpm = (dv.getUint8(0) & 1) ? dv.getUint16(1, true) : dv.getUint8(1);
+    this.at = performance.now();
+  },
+  async onDrop(dev){
+    if (this.dev !== dev) return;               // we disconnected on purpose
+    for (let i = 1; i <= 5 && this.dev === dev; i++){
+      hrStatus(`Connection lost, reconnecting (${i}/5)…`);
+      await new Promise(r => setTimeout(r, 2000));
+      try { await this.attach(); return; } catch {}
+    }
+    if (this.dev === dev){ this.dev = null; hrStatus('Disconnected. Tap Connect watch to try again.'); $('#btnHr').textContent = 'Connect watch'; }
+  },
+  disconnect(){
+    const d = this.dev; this.dev = null; this.bpm = 0;
+    try { d?.gatt.disconnect(); } catch {}
+    hrStatus('Not connected'); $('#btnHr').textContent = 'Connect watch';
+  },
+  live(){ return this.bpm > 0 && performance.now() - this.at < 5000 ? this.bpm : 0; }
+};
+
+const DETECTORS = {sound:Sound, motion:Motion, camera:Camera};
+
+async function ensureDetector(){
+  if (!SENSORS.includes(S.method)) return;
+  const d = DETECTORS[S.method];
+  if (S.det === d) return;
+  stopDetector();
+  plot.buf = [];
+  await d.start();
+  S.det = d;
+  $('#btnSensor').textContent = 'Sensor on ✓';
+}
+function stopDetector(){ if (S.det){ S.det.stop(); S.det = null; } $('#btnSensor').textContent = 'Enable sensor'; }
+
+/* ---------------- Counting ---------------- */
+let dotTimer, flashTimer;
+function flashDetect(){
+  $('#dot').classList.add('hit'); clearTimeout(dotTimer);
+  dotTimer = setTimeout(() => $('#dot').classList.remove('hit'), 120);
+}
+function addJump(forceBeep){
+  flashDetect();
+  if (!S.running) return;
+  const now = performance.now();
+  S.count++; S.jumps.push(now);
+  if (forceBeep || $('#beep').checked) click();
+  const n = +$('#annCount').value;
+  if (n > 0 && S.count % n === 0 && now - S.lastSpeak > 1200) say(String(S.count));
+  const c = $('#count'); c.classList.add('flash'); clearTimeout(flashTimer); flashTimer = setTimeout(() => c.classList.remove('flash'), 90);
+  if ($('#mode').value === 'target' && S.count >= +$('#modeVal').value) finish();
+  render();
+}
+function adjust(d){
+  S.count = Math.max(0, S.count + d);
+  if (d < 0) S.jumps.splice(d); else for (let i = 0; i < d; i++) S.jumps.push(performance.now());
+  render();
+}
+
+/* ---------------- Session control ---------------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function countIn(){
+  S.countingIn = true; render();
+  for (const n of ['3','2','1']){ $('#count').textContent = n; say(n, true); click(880, 0.08); await sleep(1000); }
+  say('Go', true); click(1760, 0.15);
+  S.countingIn = false;
+}
+async function onStart(){
+  if (S.countingIn) return;
+  if (S.running){ pause(); return; }
+  if (S.done) resetSession();
+  msg('');
+  getAC();
+  try { await ensureDetector(); } catch (e){ msg(errText(e)); return; }
+  if ($('#countin').checked && elapsed() === 0) await countIn();
+  S.running = true; S.startedAt = performance.now(); S.lastSec = Math.floor(S.accum / 1000);
+  if (S.method === 'cadence') Cadence.start();
+  if (elapsed() === 0 && !$('#countin').checked) say('Go');
+  lockScreen(); render();
+}
+function pause(){
+  if (!S.running) return;
+  S.accum += performance.now() - S.startedAt; S.running = false;
+  Cadence.stop(); unlockScreen(); render();
+}
+function finish(){
+  pause();
+  if ($('#mode').value === 'time') S.accum = Math.min(S.accum, durSec() * 1000);
+  S.done = true;
+  const hrAvg = S.hrN ? Math.round(S.hrSum / S.hrN) : 0;
+  say(`Done! ${S.count} jumps in ${spokenTime(S.accum)}.${hrAvg ? ` Average heart rate ${hrAvg}, max ${S.hrMax}.` : ''}`, true);
+  click(1760, 0.3);
+  saveHistory(); render();
+}
+function resetSession(){
+  pause();
+  if (!S.saved && S.count > 0) saveHistory();
+  Object.assign(S, {accum:0, count:0, jumps:[], lastSec:-1, done:false, saved:false, hrSum:0, hrN:0, hrMax:0});
+  render();
+}
+async function lockScreen(){ try { S.wl = await navigator.wakeLock?.request('screen'); } catch {} }
+function unlockScreen(){ try { S.wl?.release(); } catch {} S.wl = null; }
+function errText(e){
+  if (e?.name === 'NotAllowedError') return 'Permission denied. Allow access in the browser address bar and try again.';
+  if (e?.name === 'NotFoundError') return 'No matching device found (microphone/camera).';
+  return e?.message || String(e);
+}
+function msg(t){ document.querySelectorAll('.msg').forEach(el => el.textContent = t); }
+
+/* Tick: time display + time-based announcements */
+function tick(){
+  if (S.running){
+    const el = elapsed(), sec = Math.floor(el / 1000), every = +$('#annSec').value;
+    if (sec !== S.lastSec){
+      S.lastSec = sec;
+      const b = HR.live(); if (b){ S.hrSum += b; S.hrN++; S.hrMax = Math.max(S.hrMax, b); }
+      if ($('#mode').value === 'time'){
+        const rem = durSec() - sec;
+        if (rem <= 0){ finish(); return; }
+        if (rem <= 3) say(String(rem));
+        else if (rem === 10) say(`10 seconds left. ${S.count} jumps.`);
+        else if (rem === 60 && durSec() >= 120) say(`1 minute left. ${S.count} jumps.`);
+        else if (every > 0 && sec > 0 && sec % every === 0) announce();
+      } else if (every > 0 && sec > 0 && sec % every === 0) announce();
+    }
+  }
+  render();
+}
+
+/* ---------------- Rendering ---------------- */
+const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+function render(){
+  const el = elapsed(), mode = $('#mode').value, goal = +$('#modeVal').value;
+  if (!S.countingIn) $('#count').textContent = S.count;
+  if (mode === 'time'){ $('#time').textContent = fmt(durSec() * 1000 - el + 999); $('#timeLabel').textContent = 'Left'; }
+  else { $('#time').textContent = fmt(el); $('#timeLabel').textContent = 'Time'; }
+  $('#target').textContent = mode === 'target' ? `of ${goal} jumps` : (mode === 'time' ? `${fmt(durSec()*1000)} timed session` : '');
+  const avg = el > 2000 ? Math.round(S.count / (el / 60000)) : 0;
+  let pace = avg;
+  if (S.running && el > 10000){ const cut = performance.now() - 10000; pace = S.jumps.filter(t => t > cut).length * 6; }
+  renderChips();
+  $('#pace').textContent = pace; $('#avg').textContent = avg; $('#hr').textContent = HR.live() || '--';
+  const st = $('#status');
+  st.textContent = S.countingIn ? 'Get ready' : S.running ? 'Counting' : S.done ? 'Done' : el > 0 ? 'Paused' : 'Ready';
+  st.classList.toggle('live', S.running);
+  $('#btnStart').textContent = S.running ? 'Pause' : S.done ? 'New session' : el > 0 ? 'Resume' : 'Start';
+  document.querySelectorAll('.tab').forEach(b => b.disabled = S.running || S.countingIn);
+}
+let chipsKey = '';
+function renderChips(){
+  const mode = $('#mode').value, v = $('#modeVal').value, sec = +$('#annSec').value, cnt = +$('#annCount').value;
+  const items = [
+    [METHODS[S.method].name, 'method', METHODS[S.method].icon],
+    [mode === 'time' ? `Timed ${v} min` : mode === 'target' ? `Target ${v} jumps` : 'Open session'],
+    [!$('#voice').checked ? 'Voice off' : (sec || cnt) ? 'Voice ' + [sec && `every ${sec} s`, cnt && `every ${cnt} jumps`].filter(Boolean).join(' · ') : 'Voice on, no intervals'],
+    [S.method === 'cadence' ? `${$('#bpm').value}/min pace` : `Sensitivity ${S.sens[S.method] || 5}`],
+    [HR.dev ? 'Watch connected' : 'No watch', HR.dev ? 'ok' : '']
+  ];
+  const key = JSON.stringify(items); if (key === chipsKey) return; chipsKey = key;
+  const box = $('#chips'); box.textContent = '';
+  for (const [t, cls, ic] of items){ const sp = document.createElement('span'); if (ic) sp.innerHTML = icon(ic); sp.append(t); if (cls) sp.className = cls; box.append(sp); }
+}
+function renderMethod(){
+  const m = S.method;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#desc').textContent = METHODS[m].desc;
+  $('#pSensor').classList.toggle('hidden', !SENSORS.includes(m));
+  $('#pCadence').classList.toggle('hidden', m !== 'cadence');
+  if (SENSORS.includes(m)) $('#sensorTitle').textContent = 'Sensor · ' + METHODS[m].name;
+  $('#sens').value = S.sens[m] || 5; $('#sensVal').textContent = $('#sens').value;
+  const mode = $('#mode').value;
+  $('#modeValRow').classList.toggle('hidden', mode === 'open');
+  $('#modeOpenRow').classList.toggle('hidden', mode !== 'open');
+  $('#modeValLabel').textContent = mode === 'target' ? 'Target' : 'Duration';
+  $('#modeValHint').textContent = mode === 'target' ? 'Stops when you reach it' : 'Counts down, then stops';
+  $('#modeValUnit').textContent = mode === 'target' ? 'jumps' : 'min';
+  const mv = $('#modeVal'); mv.step = mv.min = mode === 'target' ? '1' : '0.5'; mv.inputMode = mode === 'target' ? 'numeric' : 'decimal';
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === mode));
+}
+async function selectMethod(m){
+  if (S.running || S.countingIn || m === S.method) return;
+  stopDetector(); msg(''); S.method = m; plot.buf = []; renderMethod(); saveSettings();
+  if (SENSORS.includes(m)){ try { await ensureDetector(); } catch (e){ msg(errText(e)); } }
+  requestAnimationFrame(drawPlot);
+}
+
+/* ---------------- History ---------------- */
+function saveHistory(){
+  if (S.saved || S.count === 0) return;
+  S.saved = true;
+  const el = S.accum;
+  const h = store.get('jr_history', []);
+  h.unshift({at:Date.now(), method:S.method, ms:el, count:S.count, avg: el > 0 ? Math.round(S.count / (el / 60000)) : 0,
+    hrAvg: S.hrN ? Math.round(S.hrSum / S.hrN) : 0, hrMax: S.hrMax});
+  store.set('jr_history', h.slice(0, 30)); renderHistory();
+}
+function renderHistory(){
+  const h = store.get('jr_history', []);
+  $('#hist').innerHTML = h.length ? h.map(r => {
+    const d = new Date(r.at);
+    return `<tr><td>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td>${METHODS[r.method] ? icon(METHODS[r.method].icon) + METHODS[r.method].name : 'Tap'}</td><td>${fmt(r.ms)}</td><td>${r.count}</td><td>${r.avg}</td><td>${r.hrAvg ? r.hrAvg + '/' + r.hrMax : '–'}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" style="color:var(--muted);text-align:left">No sessions yet.</td></tr>';
+}
+
+/* ---------------- Wiring ---------------- */
+$('#tabs').innerHTML = Object.entries(METHODS).map(([k, m]) =>
+  `<button class="tab" data-m="${k}">${icon(m.icon)}<span class="nm">${m.name}</span></button>`).join('');
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) selectMethod(b.dataset.m); });
+
+$('#btnStart').onclick = onStart;
+$('#btnReset').onclick = () => { if (!S.countingIn) resetSession(); };
+$('#btnFix').onclick = () => $('#adj').classList.toggle('hidden');
+$('#minus').onclick = () => adjust(-1);
+$('#plus').onclick = () => adjust(1);
+$('#plus10').onclick = () => adjust(10);
+$('#btnHr').onclick = async () => {
+  if (HR.dev){ HR.disconnect(); return; }
+  try { await HR.connect(); }
+  catch (e){
+    HR.dev = null; $('#btnHr').textContent = 'Connect watch';
+    hrStatus(e?.name === 'NotFoundError' ? 'No watch selected. Is Heart Rate Broadcast on?' : errText(e));
+  }
+};
+$('#btnSensor').onclick = async () => { msg(''); try { await ensureDetector(); } catch (e){ msg(errText(e)); } };
+$('#btnFlip').onclick = async () => {
+  Camera.facing = Camera.facing === 'user' ? 'environment' : 'user';
+  if (S.det === Camera){ stopDetector(); try { await ensureDetector(); } catch (e){ msg(errText(e)); } }
+};
+$('#sens').oninput = e => { S.sens[S.method] = +e.target.value; $('#sensVal').textContent = e.target.value; saveSettings(); };
+$('#bpm').oninput = e => { $('#bpmVal').textContent = e.target.value; if (S.running && S.method === 'cadence') Cadence.start(); saveSettings(); };
+for (const id of ['mode','modeVal','annSec','annCount','voice','countin','beep'])
+  $('#'+id).addEventListener('change', () => { saveSettings(); renderMethod(); render(); });
+$('#modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || S.running) return;
+  const was = $('#mode').value; if (was === b.dataset.v) return;
+  $('#mode').value = b.dataset.v;
+  $('#modeVal').value = b.dataset.v === 'target' ? (was === 'target' ? $('#modeVal').value : 100) : (was === 'time' ? $('#modeVal').value : 1);
+  $('#mode').dispatchEvent(new Event('change'));
+});
+$('#clearHist').onclick = () => { if (confirm('Clear all saved sessions?')){ store.set('jr_history', []); renderHistory(); } };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.running) lockScreen(); });
+
+/* Two screens: main and settings (#settings), one page so sensors and the watch stay connected */
+let openedFromMain = false;
+function route(){
+  const set = location.hash === '#settings';
+  $('#viewMain').classList.toggle('hidden', set);
+  $('#viewSettings').classList.toggle('hidden', !set);
+  scrollTo(0, 0);
+  if (set){ plot.dirty = true; } else openedFromMain = false;
+}
+function closeSettings(){
+  if (openedFromMain) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); route(); }
+}
+$('#btnSettings').addEventListener('click', () => { openedFromMain = true; });
+$('#chips').addEventListener('click', () => { openedFromMain = true; });
+$('#btnBack').onclick = closeSettings;
+$('#btnDone').onclick = closeSettings;
+addEventListener('hashchange', route);
+
+loadSettings();
+route();
+$('#bpmVal').textContent = $('#bpm').value;
+renderMethod(); render(); renderHistory();
+setInterval(tick, 100);
+(function drawLoop(){ if (plot.dirty) drawPlot(); requestAnimationFrame(drawLoop); })();
+</script>
+</body>
+</html>
