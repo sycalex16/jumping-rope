@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1116">
-<title>Jump Rope Counter</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23ff6b3d'/%3E%3Cg fill='none' stroke='%231a0d06' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' transform='translate(2.4 2.2) scale(.8)'%3E%3Ccircle cx='12' cy='8.3' r='1.9'/%3E%3Cpath d='M12 10.5v4.5M5.5 13.5l6.5-2 6.5 2M12 15l-2.5 3.5M12 15l2.5 3.5M9.5 21.5h5'/%3E%3Cpath d='M5.5 13.5C3 -1.5 21 -1.5 18.5 13.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="icon.png">
+<title>Skipulse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22115%22 fill=%22%23141922%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M212 424C150 372 84 304 84 212C84 96 218 84 256 176C294 84 428 96 428 212C428 304 362 372 300 424%22 stroke=%22%23ff6b3d%22 stroke-width=%2226%22/%3E%3Cpath d=%22M206 418l26 22M306 418l-26 22%22 stroke=%22%23fff%22 stroke-width=%2242%22/%3E%3Cpath d=%22M150 262h56l28-62 44 124 28-62h56%22 stroke=%22%23fff%22 stroke-width=%2226%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png?v=2">
 <style>
   :root{--bg:#0e1116;--panel:#171b22;--line:#2a313c;--text:#e8ecf1;--muted:#8a94a3;--accent:#ff6b3d;--accent-bg:#2a1a12;--good:#3ddc97;--warn:#ffcc4d;--field:#0b0e12}
   *{box-sizing:border-box}
@@ -41,8 +41,8 @@
   .ic{width:22px;height:22px;flex-shrink:0;display:block}
   .tab.on .ic{color:var(--accent)}
   .iconbtn .ic{width:18px;height:18px}
-  .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#1a0d06;display:grid;place-items:center;flex-shrink:0}
-  .logo .ic{width:20px;height:20px;stroke-width:2.4}
+  .logo{width:34px;height:34px;border-radius:9px;background:#1b212b;border:1px solid var(--line);flex-shrink:0;overflow:hidden}
+  .logo svg{display:block;width:100%;height:100%}
   .chips span{display:inline-flex;align-items:center;gap:5px}
   .chips .ic{width:14px;height:14px}
   td .ic{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:4px;color:var(--muted)}
@@ -179,7 +179,7 @@
 <main id="viewMain">
   <div class="screen">
   <header class="top">
-    <h1><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.3" r="1.9"/><path d="M12 10.5v4.5M5.5 13.5l6.5-2 6.5 2M12 15l-2.5 3.5M12 15l2.5 3.5M9.5 21.5h5"/><path d="M5.5 13.5C3 -1.5 21 -1.5 18.5 13.5"/></svg></span>Jump Rope Counter</h1>
+    <h1><span class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M212 424C150 372 84 304 84 212C84 96 218 84 256 176C294 84 428 96 428 212C428 304 362 372 300 424" stroke="#ff6b3d" stroke-width="26"/><path d="M206 418l26 22M306 418l-26 22" stroke="#fff" stroke-width="42"/><path d="M150 262h56l28-62 44 124 28-62h56" stroke="#fff" stroke-width="26"/></g></svg></span>Skipulse</h1>
     <div class="topBtns">
       <a class="iconbtn" href="#history" id="btnHist" aria-label="History"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></a>
       <a class="iconbtn" href="#settings" id="btnSettings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
